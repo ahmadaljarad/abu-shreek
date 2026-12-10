@@ -51,7 +51,10 @@ function options(){let el=document.getElementById('abuBookOptions');if(!el){el=d
 function hint(s){const el=document.getElementById('bookHint');if(el)el.textContent=s}
 function list(){return catalogue[state.level]?.[state.subject]||[]}
 function openExternal(f){window.open(url(f),'_blank','noopener,noreferrer')}
+let activeBookFile;
 async function load(f){
+ activeBookFile=f;
+ window.ABU_RENDER_SCIENCE_LAB?.();
  document.getElementById('abuPdfFallback')?.remove();const o=options();o.querySelectorAll('button[data-book]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.book===f)));
  state.pdf=null;state.page=1;state.pageText='';const canvas=document.getElementById('pdfCanvas');if(canvas){canvas.width=0;canvas.height=0}
  const label=document.getElementById('pageLabel');if(label)label.textContent='صفحة 1';
@@ -147,7 +150,12 @@ function ensurePageJump(){
 const originalRender=window.renderPage;
 window.renderPage=async function(){
  document.getElementById('abuSelectionOverlay')?.remove();selecting=false;
- if(!state.imageBook)return originalRender();
+ if(!state.imageBook)return originalRender(activeBookFile);
+ window.ABU_RENDER_SCIENCE_LAB?.(state.level,state.imageFile,state.page,async page=>{
+  if(page<1||page>state.imagePages)return;
+  state.page=page;
+  await window.renderPage();
+ });
  ensurePageJump();const jump=document.querySelector('#abuPageJump input');if(jump){jump.max=String(state.imagePages);jump.value=String(state.page)}
  const current=state.page, file=state.imageFile;
  const canvas=document.getElementById('pdfCanvas');

@@ -1,0 +1,142 @@
+#scienceLab {
+  direction: rtl;
+  margin-block: 12px;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid #bbdcd4;
+  border-radius: 16px;
+  background: #f0faf6;
+  color: #18352e;
+}
+
+#scienceLab h3 { margin-block: 0 8px; }
+#scienceLab label, #scienceLab output { display: block; font-weight: 700; }
+#scienceLab input, #scienceLab select {
+  display: block;
+  width: 100%;
+  margin: 8px 0 16px;
+  accent-color: #087c67;
+}
+#scienceLab select {
+  min-height: 40px;
+  border: 1px solid #83a99e;
+  border-radius: 8px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+#scienceLab .lab-drawing { display: grid; gap: 3px; max-width: 220px; margin: 0 auto 12px; }
+#scienceLab .lab-drawing > span {
+  aspect-ratio: 1;
+  background: #cbe8df;
+  border: 1px solid #a6cac0;
+  border-radius: 3px;
+}
+#scienceLab .lab-drawing span.new { background: #087c67; color: white; }
+#scienceLab .lab-drawing span.decayed { background: transparent; border-style: dashed; }
+#scienceLab .lab-track {
+  position: relative;
+  height: 56px;
+  background: linear-gradient(transparent 48%, #83a99e 48%, #83a99e 52%, transparent 52%);
+}
+#scienceLab .lab-center {
+  position: absolute;
+  height: 100%;
+  left: 50%;
+  border-left: 2px dashed #47635b;
+}
+#scienceLab .lab-mass {
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  border-radius: 8px;
+  background: #087c67;
+}
+#scienceLab .lab-branches { display: flex; gap: 8px; direction: rtl; }
+#scienceLab .lab-branches span {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #83a99e;
+  border-radius: 8px;
+  text-align: center;
+}
+#scienceLab fieldset {
+  min-inline-size: 0;
+  margin: 12px 0 0;
+  border: 1px solid #a6cac0;
+  border-radius: 10px;
+}
+#scienceLab fieldset button { margin: 4px; white-space: normal; }
+#scienceLab .lab-feedback:empty { margin: 0; }
+
+#scienceLab.spring-lab {
+  color-scheme: light dark;
+  --spring-ink: light-dark(#102a31, #e5f7f5);
+  --spring-surface: light-dark(#f5fbfb, #13292e);
+  --spring-stage: light-dark(#e4f2f1, #0d2126);
+  --spring-accent: light-dark(#00796d, #67e2c7);
+  --spring-line: light-dark(#9ab9bb, #4f7277);
+  background: var(--spring-surface);
+  border-color: var(--spring-line);
+  color: var(--spring-ink);
+}
+#scienceLab .spring-heading,
+#scienceLab .spring-actions,
+#scienceLab .spring-answers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#scienceLab .spring-heading { justify-content: space-between; margin-block-end: 14px; }
+#scienceLab .spring-heading h3 { font-size: clamp(1.4rem, 3vw, 2rem); margin: 0; }
+#scienceLab .spring-heading p,
+#scienceLab .spring-stage p { margin: 0; }
+#scienceLab .spring-stage { background: var(--spring-stage); border-radius: 12px; padding: 8px 12px 12px; }
+#scienceLab .spring-stage p { text-align: center; }
+#scienceLab .spring-stage svg,
+#scienceLab .spring-analysis svg { display: block; width: 100%; }
+#scienceLab .spring-rail,
+#scienceLab .spring-equilibrium,
+#scienceLab .spring-grid { stroke: var(--spring-line); stroke-width: 1.5; }
+#scienceLab .spring-equilibrium,
+#scienceLab .spring-marker { stroke-dasharray: 4 5; }
+#scienceLab .spring-coil,
+#scienceLab .spring-curve { stroke: var(--spring-accent); stroke-width: 3; stroke-linejoin: round; }
+#scienceLab .spring-marker { stroke: var(--spring-accent); }
+#scienceLab .spring-mass,
+#scienceLab .spring-dot { fill: var(--spring-accent); }
+#scienceLab .spring-wall { fill: var(--spring-line); }
+#scienceLab .spring-actions { margin-block: 12px; }
+#scienceLab .spring-actions input { margin: 0; flex: 1 1 140px; width: auto; }
+#scienceLab .spring-controls,
+#scienceLab .spring-metrics,
+#scienceLab .spring-analysis { display: grid; gap: 12px; }
+#scienceLab .spring-controls,
+#scienceLab .spring-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr)); }
+#scienceLab .spring-controls input,
+#scienceLab progress { accent-color: var(--spring-accent); }
+#scienceLab .spring-controls output,
+#scienceLab .spring-analysis output { font-weight: 400; white-space: nowrap; }
+#scienceLab .spring-metrics { padding-block: 10px; margin-block: 4px 12px; border-block: 1px solid var(--spring-line); }
+#scienceLab .spring-metrics dd { margin: 2px 0 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+#scienceLab .spring-analysis { grid-template-columns: minmax(0, 2fr) minmax(110px, 1fr); align-items: start; }
+#scienceLab .spring-analysis h4 { margin: 0 0 8px; }
+#scienceLab .spring-axis { display: flex; justify-content: space-between; padding-inline: 8% 5%; }
+#scienceLab .spring-analysis progress { width: 100%; margin-block: 2px 8px; }
+#scienceLab .spring-play { background: var(--spring-accent); color: light-dark(white, #0b2924); }
+#scienceLab .spring-actions button,
+#scienceLab .spring-answers button { min-height: 44px; }
+@media (max-width: 500px) {
+  #scienceLab .spring-analysis { grid-template-columns: 1fr; }
+}
+
+#physicsLabNavigation { margin-block: 10px; }
+#physicsLabNavigation label { display: grid; gap: 5px; font-weight: 700; }
+#physicsLabNavigation select { width: 100%; min-height: 44px; font: inherit; }
+#scienceLab .physics-plot { margin-block-end: 14px; }
+#scienceLab .physics-plot text {
+  fill: var(--spring-ink);
+  font: 16px system-ui, sans-serif;
+  direction: ltr;
+}
+#scienceLab .physics-points { fill: var(--spring-accent); }
+#scienceLab .physics-plot [data-axis] { text-align: center; }
+#scienceLab .physics-model details { margin-block: 8px; }
+#scienceLab.physics-model summary { min-height: 35px; }
