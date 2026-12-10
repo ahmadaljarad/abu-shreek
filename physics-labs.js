@@ -211,6 +211,7 @@
   function mount(panel, lab, end, subject = 'الفيزياء') {
     const [min, max, initial, step = 'any'] = lab.x;
     const temporal = lab.axes[0].startsWith('الزمن');
+    const playLabel = temporal ? 'شغّل مرور الزمن' : 'استعرض المنحنى';
     panel.classList.add('spring-lab', 'physics-model');
     panel.innerHTML = `
       <div class="spring-heading">
@@ -224,6 +225,7 @@
           <defs><clipPath id="physicsPlotClip"><rect x="78" y="6" width="547" height="202"/></clipPath></defs>
           <g clip-path="url(#physicsPlotClip)">
             <path class="spring-curve" fill="none"/>
+            ${lab.approach ? '<line class="approach-asymptote" y1="12" y2="202"/>' : ''}
             <g class="physics-points"></g>
           </g>
           <line class="spring-marker" y1="12" y2="202"/>
@@ -243,7 +245,15 @@
           <input id="physicsProbe" dir="ltr" type="range" min="${min}" max="${max}" step="${step}" value="${initial}">
         </label>
       </div>
-      ${temporal ? '<button type="button" class="btn spring-play">تشغيل المسح الزمني</button>' : ''}
+      ${lab.approach ? `<div class="approach-actions">
+        <button type="button" class="btn soft" data-approach="-1">اقترب من اليسار</button>
+        <button type="button" class="btn soft" data-approach="1">اقترب من اليمين</button>
+        <p>الخط الذهبي يحدّد النقطة أ.</p>
+      </div>` : ''}
+      ${!lab.approach ? `<div class="lab-transport">
+        <button type="button" class="btn spring-play">${playLabel}</button>
+        <button type="button" class="btn soft plot-restart">إلى البداية</button>
+      </div>` : ''}
       <dl class="spring-metrics"></dl>
       <fieldset>
         <legend>جرّب وتحقّق</legend>
@@ -261,6 +271,12 @@
     const dot = panel.querySelector('.spring-dot');
     const metrics = panel.querySelector('.spring-metrics');
     const play = panel.querySelector('.spring-play');
+    const plot = panel.querySelector('.physics-plot svg');
+    let scene;
+    let sweepStart;
+    let scrubbing = null;
+    const asymptote = panel.querySelector('.approach-asymptote');
+    const approachButtons = panel.querySelectorAll('[data-approach]');
     const [low, high] = lab.y;
     const plotX = x => 84 + 535 * (x - min) / (max - min);
     const plotY = y => 202 - 190 * (y - low) / (high - low);
@@ -291,11 +307,14 @@
     function drawCurve(params) {
       let path = '';
       let connected = false;
+      let previousX = min;
       points.replaceChildren();
       const samples = step === 1 ? max - min : 240;
       for (let i = 0; i <= samples; i++) {
         const x = min + (max - min) * i / samples;
         const y = lab.curve(params, x);
+        if (lab.approach && previousX < params[0] && x >= params[0]) connected = false;
+        previousX = x;
         if (!Number.isFinite(y)) {
           connected = false;
           continue;
@@ -321,7 +340,13 @@
         x = params[0] + 1;
         probe.value = x;
       }
-      if (parametersChanged) drawCurve(params);
+      if (parametersChanged) {
+        drawCurve(params);
+        if (asymptote) {
+          asymptote.setAttribute('x1', plotX(params[0]));
+          asymptote.setAttribute('x2', plotX(params[0]));
+        }
+      }
 
       inputs.forEach((input, index) => {
         const unit = lab.controls[index]?.unit;
@@ -330,12 +355,14 @@
 
       const y = lab.curve(params, x);
       marker.setAttribute('x1', plotX(x));
+      dot.classList.toggle('approach-clipped', Number.isFinite(y) && (y < low || y > high));
       marker.setAttribute('x2', plotX(x));
       dot.style.display = Number.isFinite(y) ? '' : 'none';
       if (Number.isFinite(y)) {
         dot.setAttribute('cx', plotX(x));
-        dot.setAttribute('cy', plotY(y));
+        dot.setAttribute('cy', plotY(Math.min(high, Math.max(low, y))));
       }
+      scene?.redraw();
       metrics.innerHTML = lab.measure([...params, x]).map(({ value, label, unit }) =>
         `<div><dt>${label}</dt><dd dir="ltr">${value === null ? '—' :
           format.format(Math.abs(value) < 1e-12 ? 0 : value) + (unit ? ' ' + unit : '')}</dd></div>`
@@ -346,7 +373,8 @@
       if (frame !== null) cancelAnimationFrame(frame);
       frame = null;
       lastTimestamp = null;
-      if (play) play.textContent = 'تشغيل المسح الزمني';
+      if (play) play.textContent = playLabel;
+      approachButtons.forEach(button => button.setAttribute('aria-pressed', 'false'));
     }
 
     function tick(timestamp) {
@@ -354,12 +382,14 @@
         pause();
         return;
       }
-      if (lastTimestamp !== null) {
-        const fraction = (Number(probe.value) - min) / (max - min);
-        probe.value = min + ((fraction + (timestamp - lastTimestamp) / 6500) % 1) * (max - min);
-        draw();
+      lastTimestamp ??= timestamp;
+      const progress = (timestamp - lastTimestamp) / 6500;
+      probe.value = Math.min(max, sweepStart + (max - min) * progress);
+      draw();
+      if (Number(probe.value) >= max) {
+        pause();
+        return;
       }
-      lastTimestamp = timestamp;
       frame = requestAnimationFrame(tick);
     }
 
@@ -368,16 +398,94 @@
         pause();
         return;
       }
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        probe.value = max;
+        draw();
+        return;
+      }
+      sweepStart = Number(probe.value) >= max ? min : Number(probe.value);
       play.textContent = 'إيقاف مؤقت';
       frame = requestAnimationFrame(tick);
     });
-    controlsInputs.forEach(input => input.addEventListener('input', () => draw(true)));
+    approachButtons.forEach(button => button.addEventListener('click', () => {
+      const wasRunning = button.getAttribute('aria-pressed') === 'true';
+      pause();
+      if (wasRunning) return;
+      const direction = Number(button.dataset.approach);
+      const target = Number(controlsInputs[0].value);
+
+      function move(progress) {
+        const distance = 1.7 * (0.008 / 1.7) ** progress;
+        probe.value = target + direction * distance;
+        draw();
+      }
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        move(1);
+        return;
+      }
+      button.setAttribute('aria-pressed', 'true');
+      function approachTick(timestamp) {
+        if (!panel.isConnected || panel.closest('.hidden, [hidden]')) {
+          pause();
+          return;
+        }
+        lastTimestamp ??= timestamp;
+        const progress = Math.min(1, (timestamp - lastTimestamp) / 2800);
+        move(progress);
+        if (progress === 1) {
+          pause();
+          return;
+        }
+        frame = requestAnimationFrame(approachTick);
+      }
+      frame = requestAnimationFrame(approachTick);
+    }));
+    controlsInputs.forEach(input => input.addEventListener('input', () => {
+      pause();
+      draw(true);
+    }));
     probe.addEventListener('input', () => {
       pause();
       draw();
     });
+    panel.querySelector('.plot-restart')?.addEventListener('click', () => {
+      pause();
+      probe.value = min;
+      draw();
+    });
+
+    function scrub(event) {
+      const matrix = plot.getScreenCTM();
+      if (!matrix) return;
+      const position = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+      probe.value = min + (max - min) * Math.max(0, Math.min(1, (position.x - 84) / 535));
+      draw();
+    }
+
+    plot.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      pause();
+      scrubbing = event.pointerId;
+      plot.setPointerCapture(event.pointerId);
+      scrub(event);
+    });
+    plot.addEventListener('pointermove', event => {
+      if (event.pointerId === scrubbing) scrub(event);
+    });
+    plot.addEventListener('lostpointercapture', () => { scrubbing = null; });
+
+    if (lab.scene) {
+      scene = window.ABU_SPATIAL_LABS?.mountModel(panel, lab.scene, () => [
+        ...controlsInputs.map(input => Number(input.value)),
+        Number(probe.value)
+      ]);
+    }
     draw(true);
-    return pause;
+    return () => {
+      pause();
+      scene?.dispose();
+    };
   }
 
   window.ABU_PHYSICS_LABS = {

@@ -330,7 +330,7 @@
     },
     {
       book: 'bac-sci-chemistry.pdf', start: 12, end: 19,
-      title: 'عمر النصف', label: 'عدد أعمار النصف المنقضية',
+      title: 'عمر النصف', spatial: 'decay', label: 'عدد أعمار النصف المنقضية',
       max: 6, initial: 0, min: 0, update: decay,
       task: 'ابدأ بـ٦٤ نواة وتتبّع العدد المتوقع للنوى المتبقية بعد كل عمر نصف.',
       question: 'كم نواة تتوقع أن تبقى بعد مرور عمرَي نصف؟',
@@ -339,7 +339,7 @@
     },
     {
       book: 'bac-sci-biology.pdf', start: 8, end: 19,
-      title: 'أقسام الجهاز العصبي', label: 'اختر بنية من الجهاز العصبي',
+      title: 'أقسام الجهاز العصبي', spatial: 'nerves', label: 'اختر بنية من الجهاز العصبي',
       choices: nervousParts.map(part => part[0]), initial: 0, update: nervousSystem,
       task: 'اختر بنية وتتبّع القسم الذي تنتمي إليه، ثم اقرأ وظيفتها.',
       question: 'إلى أي قسم ينتمي النخاع الشوكي؟',
@@ -476,6 +476,9 @@
         : '<input id="scienceLabControl" dir="ltr" type="range" min="' + lesson.min +
           '" max="' + lesson.max + '">') +
       '<div class="lab-drawing" dir="ltr" aria-hidden="true"></div>' +
+      '<div class="lab-transport" hidden><button type="button" class="btn soft lab-previous">السابق</button>' +
+      '<button type="button" class="btn primary lab-play">استعرض الخطوات</button>' +
+      '<button type="button" class="btn soft lab-next">التالي</button></div>' +
       '<output for="scienceLabControl" class="lab-value" dir="auto"></output>' +
       '<p class="lab-observation"></p><fieldset><legend>' + lesson.question + '</legend>' +
       lesson.answers.map(answer => '<button type="button" class="btn soft">' + answer + '</button>').join('') +
@@ -486,17 +489,90 @@
     const output = panel.querySelector('output');
     const observation = panel.querySelector('.lab-observation');
     const feedback = panel.querySelector('.lab-feedback');
+    const spatial = lesson.spatial && window.ABU_SPATIAL_LABS?.mount(panel, lesson.spatial, control);
+    const transport = panel.querySelector('.lab-transport');
+    const previous = transport.querySelector('.lab-previous');
+    const next = transport.querySelector('.lab-next');
+    const play = transport.querySelector('.lab-play');
+    const minStep = lesson.choices ? 0 : lesson.min;
+    const maxStep = lesson.choices ? lesson.choices.length - 1 : lesson.max;
+    let playback = null;
+    let startedAt;
+    let fromStep;
+    if (spatial) cleanup = spatial.dispose;
+    else {
+      transport.hidden = false;
+      cleanup = pause;
+    }
+
+    function pause() {
+      if (playback !== null) cancelAnimationFrame(playback);
+      playback = null;
+      play.textContent = 'استعرض الخطوات';
+    }
+
+    function move(step) {
+      control.value = Math.max(minStep, Math.min(maxStep, step));
+      update();
+    }
+
+    function tick(timestamp) {
+      if (!panel.isConnected || panel.closest('.hidden, [hidden]')) {
+        pause();
+        return;
+      }
+      startedAt ??= timestamp;
+      const step = Math.min(maxStep, fromStep + Math.floor((timestamp - startedAt) / 1150));
+      if (Number(control.value) !== step) move(step);
+      if (step === maxStep) {
+        pause();
+        return;
+      }
+      playback = requestAnimationFrame(tick);
+    }
+
+    previous.addEventListener('click', () => {
+      pause();
+      move(Number(control.value) - 1);
+    });
+    next.addEventListener('click', () => {
+      pause();
+      move(Number(control.value) + 1);
+    });
+    play.addEventListener('click', () => {
+      if (playback !== null) {
+        pause();
+        return;
+      }
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        move(Number(control.value) === maxStep ? minStep : Number(control.value) + 1);
+        return;
+      }
+      fromStep = Number(control.value) === maxStep ? minStep : Number(control.value);
+      startedAt = null;
+      play.textContent = 'إيقاف مؤقت';
+      playback = requestAnimationFrame(tick);
+    });
     function update() {
       const result = lesson.update(Number(control.value));
-      drawing.style.cssText = result.style || '';
-      drawing.innerHTML = result.drawing;
+      if (spatial) {
+        spatial.redraw();
+      } else {
+        drawing.style.cssText = result.style || '';
+        drawing.innerHTML = result.drawing;
+      }
+      previous.disabled = Number(control.value) === minStep;
+      next.disabled = Number(control.value) === maxStep;
       output.textContent = result.value;
       observation.textContent = result.observation;
       if (!lesson.choices) control.setAttribute('aria-valuetext', control.value + '، ' + result.value);
     }
 
     control.value = lesson.initial;
-    control.addEventListener('input', update);
+    control.addEventListener('input', () => {
+      pause();
+      update();
+    });
     panel.querySelectorAll('fieldset button').forEach((button, index) => {
       button.addEventListener('click', () => {
         feedback.textContent = index === lesson.correct
