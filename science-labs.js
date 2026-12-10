@@ -294,6 +294,30 @@
     };
   }
 
+  function pathway(stages, index) {
+    return {
+      value: stages[index][0],
+      observation: stages[index][1],
+      drawing: '<div class="lab-branches lab-pathway" dir="rtl">' + stages.map(([name], step) =>
+        '<span class="' + (step === index ? 'new' : '') + '">' + name + '</span>'
+      ).join('') + '</div>'
+    };
+  }
+
+  const neuron = [
+    ['الاستطالات الشجيرية', 'تستقبل الإشارات الواردة من خلايا أخرى.'],
+    ['جسم الخلية', 'يحتوي النواة ويجمع تأثير الإشارات الواردة.'],
+    ['المحوار', 'ينقل جهد الفعل باتجاه النهايات المحورية.'],
+    ['النهايات المحورية', 'تنقل الإشارة إلى خلية أخرى عند المشبك.']
+  ];
+  const reflex = [
+    ['مستقبل التمدّد', 'يستشعر تمدّد العضلة بعد الطرق الخفيف على الوتر في المثال المدرسي.'],
+    ['عصبون حسّي', 'ينقل الإشارة من المستقبل إلى النخاع الشوكي.'],
+    ['النخاع الشوكي', 'يتصل العصبون الحسي بالعصبون الحركي في المسار الأساسي لمنعكس الركبة.'],
+    ['عصبون حركي', 'ينقل الإشارة من النخاع إلى العضلة.'],
+    ['العضلة', 'تنقبض العضلة الباسطة فتتحرك الساق إلى الأمام.']
+  ];
+
   const lessons = [
     {
       book: 'bac-sci-math-1.pdf', start: 6, end: 6,
@@ -314,13 +338,31 @@
       explanation: 'في النموذج ينخفض العدد من ٦٤ إلى ٣٢، ثم من ٣٢ إلى ١٦.'
     },
     {
-      book: 'bac-sci-biology.pdf', start: 10, end: 10,
+      book: 'bac-sci-biology.pdf', start: 9, end: 10,
       title: 'أقسام الجهاز العصبي', label: 'اختر بنية من الجهاز العصبي',
       choices: nervousParts.map(part => part[0]), initial: 0, update: nervousSystem,
       task: 'اختر بنية وتتبّع القسم الذي تنتمي إليه، ثم اقرأ وظيفتها.',
       question: 'إلى أي قسم ينتمي النخاع الشوكي؟',
       answers: ['الجهاز العصبي المحيطي', 'الجهاز العصبي المركزي'], correct: 1,
       explanation: 'يتألف الجهاز العصبي المركزي من الدماغ والنخاع الشوكي.'
+    },
+    {
+      book: 'bac-sci-biology.pdf', start: 20, end: 23,
+      title: 'مسار الإشارة في العصبون', label: 'الجزء الذي تريد استكشافه',
+      choices: neuron.map(stage => stage[0]), initial: 0, update: index => pathway(neuron, index),
+      task: 'تتبّع الإشارة من الاستطالات الشجيرية إلى النهاية المحورية.',
+      question: 'أي جزء ينقل جهد الفعل إلى النهايات المحورية؟',
+      answers: ['المحوار', 'الاستطالات الشجيرية', 'النواة'], correct: 0,
+      explanation: 'ينتشر جهد الفعل على طول المحوار وصولاً إلى نهاياته.'
+    },
+    {
+      book: 'bac-sci-biology.pdf', start: 59, end: 60,
+      title: 'الفعل المنعكس في الركبة', label: 'محطة الإشارة',
+      choices: reflex.map(stage => stage[0]), initial: 0, update: index => pathway(reflex, index),
+      task: 'انتقل من محطة إلى أخرى بالترتيب. تتبّع كيف تنتقل الإشارة من المستقبل إلى العضلة.',
+      question: 'أي جزء يوصل الإشارة من النخاع الشوكي إلى العضلة؟',
+      answers: ['المستقبل', 'العصبون الحركي', 'العصبون الحسي'], correct: 1,
+      explanation: 'يوصل العصبون الحركي الإشارة إلى العضلة، بينما يوصل الحسي الإشارة إلى النخاع.'
     }
   ];
 
@@ -334,33 +376,39 @@
     const navigation = document.getElementById('physicsLabNavigation');
     const physics = level === 'بكالوريا علمي' && book === 'bac-sci-physics.pdf'
       ? window.ABU_PHYSICS_LABS : null;
-    const selection = physics?.at(page);
+    const isScientific = level === 'بكالوريا علمي';
+    const extraModels = isScientific ? window.ABU_ADDITIONAL_LABS?.[book] || [] : [];
+    const bookLessons = isScientific ? lessons.filter(item => item.book === book) : [];
+    const extra = extraModels.find(item => page >= item.page && page <= item.end);
+    const selection = physics?.at(page) || (extra && { lab: extra, end: extra.end });
+    const catalogue = physics?.catalogue || [...extraModels, ...bookLessons]
+      .sort((a, b) => (a.page ?? a.start) - (b.page ?? b.start));
+    const lesson = selection?.lab || bookLessons.find(item => page >= item.start && page <= item.end);
     if (navigation) {
-      navigation.hidden = !physics || !navigate;
+      navigation.hidden = !catalogue.length || !navigate;
       if (!navigation.hidden) {
         goToPage = navigate;
-        if (!navigation.firstChild) {
+        if (navigation.dataset.book !== book) {
           const label = document.createElement('label');
-          label.textContent = 'مختبرات كتاب الفيزياء ';
+          label.textContent = physics ? 'مختبرات كتاب الفيزياء ' : 'أنشطة الكتاب التفاعلية ';
           const select = document.createElement('select');
-          select.setAttribute('aria-label', 'انتقل إلى مختبر في كتاب الفيزياء');
+          select.setAttribute('aria-label', 'انتقل إلى نشاط في الكتاب');
           select.add(new Option('اختر درساً', ''));
-          physics.catalogue.forEach(lab => select.add(new Option(lab.title, lab.page)));
+          catalogue.forEach(item => select.add(new Option(item.title, item.page ?? item.start)));
           select.addEventListener('change', () => {
             if (select.value) goToPage(Number(select.value));
           });
           label.append(select);
-          navigation.append(label);
+          navigation.replaceChildren(label);
+          navigation.dataset.book = book;
         }
-        navigation.querySelector('select').value = selection?.lab.page ?? '';
+        navigation.querySelector('select').value = lesson?.page ?? lesson?.start ?? '';
       }
     }
 
-    const lesson = selection?.lab || (level === 'بكالوريا علمي' &&
-      lessons.find(item => item.book === book && page >= item.start && page <= item.end));
     const spread = document.getElementById('bookSimulation');
     if (spread) {
-      spread.hidden = !lesson && !physics;
+      spread.hidden = !lesson && (!navigation || navigation.hidden);
       spread.closest('.bookwrap').classList.toggle('has-simulation', !spread.hidden);
     }
     if (lesson && lesson === activeLesson) {
@@ -385,7 +433,8 @@
         cleanup = spring.pause;
         springPageUpdate = spring.setPage;
       } else {
-        cleanup = physics.mount(panel, lesson, selection.end);
+        const subject = physics ? 'الفيزياء' : book.includes('math') ? 'الرياضيات' : 'الكيمياء';
+        cleanup = window.ABU_PHYSICS_LABS.mount(panel, lesson, selection.end, subject);
       }
       return;
     }

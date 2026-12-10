@@ -208,14 +208,14 @@
   const bookEnd = 254;
   const svgNS = 'http://www.w3.org/2000/svg';
 
-  function mount(panel, lab, end) {
+  function mount(panel, lab, end, subject = 'الفيزياء') {
     const [min, max, initial, step = 'any'] = lab.x;
     const temporal = lab.axes[0].startsWith('الزمن');
     panel.classList.add('spring-lab', 'physics-model');
     panel.innerHTML = `
       <div class="spring-heading">
-        <div><p>الفيزياء · البكالوريا العلمي</p><h3>${lab.title}</h3></div>
-        <span>ص ${pageFormat.format(lab.page)}–${pageFormat.format(end)}</span>
+        <div><p>${subject} · البكالوريا العلمي</p><h3>${lab.title}</h3></div>
+        <span>ص ${pageFormat.format(lab.page)}${end === lab.page ? '' : '–' + pageFormat.format(end)}</span>
       </div>
       <div class="spring-stage physics-plot">
         <p data-axis="y">${lab.axes[1]}</p>
