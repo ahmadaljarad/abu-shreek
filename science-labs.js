@@ -12,21 +12,49 @@
     };
   }
 
-  function mountSpring(panel) {
+  const springPages = {
+    3: ['من دوران إلى اهتزاز', 'شغّل الحركة وقارن النقطة الدوّارة بمسقطها على المحور الأفقي.'],
+    4: ['الاهتزاز حول مركز ثابت', 'تابع مسقط النقطة. حدّد المركز والموضعين اللذين ينعكس عندهما اتجاه الحركة.'],
+    5: ['مسقط الحركة الدائرية', 'حرّك الزمن إلى ربع دورة ثم نصف دورة، وقارن موضع النقطة بموضع مسقطها.'],
+    6: ['النواس المرن وموضع التوازن', 'غيّر السعة وحدّد على جانبي موضع التوازن أين يتوقف الجسم لحظةً قبل أن يعكس اتجاهه.'],
+    7: ['قوة الإرجاع', 'قارن إشارة القوة بإشارة الإزاحة على جانبي موضع التوازن.'],
+    8: ['المطال والتواتر', 'غيّر السعة أولاً، ثم الكتلة. راقب أي تعديل يغيّر الزمن الدوري.'],
+    9: ['منحنى الإزاحة مع الزمن', 'حرّك المؤشر إلى بداية الدورة وربعها ونصفها وثلاثة أرباعها. طابق القراءات مع جدول الصفحة.'],
+    10: ['السرعة والتسارع', 'عند مرور الجسم بموضع التوازن، قارن السرعة والتسارع بقيمتيهما عند طرف المسار.'],
+    11: ['الطاقة الميكانيكية للنواس', 'شغّل الحركة وراقب تبادل الطاقة بين النابض والجسم مع ثبات مجموعهما.'],
+    12: ['متى تبلغ الطاقة قيمتها العظمى؟', 'أوقف الحركة عند المنتصف وعند أحد الطرفين. حدّد أي طاقة تكون عظمى في كل موضع.'],
+    13: ['تدرّب على قراءة المنحنى', 'اقرأ السعة والزمن الدوري من الرسم والقياسات، ثم قارن أثر تغيير كل منهما.'],
+    14: ['كيف تتغيّر مدة الاهتزاز؟', 'غيّر كتلة الجسم من ١ إلى ٤ كغ مع تثبيت ثابت النابض. استخدم القياسات للتحقّق من إجابتك.'],
+    15: ['أثر السعة على الطاقة', 'ضاعف السعة من ١٠ إلى ٢٠ سم مع تثبيت النابض، وقارن الطاقة الكامنة عند أحد الطرفين.'],
+    16: ['جسم معلّق بين نابضين', 'قارن زمن الاهتزاز مع صفحة ٦ باستخدام نفس القيم. في هذا النشاط يعمل نابضان متماثلان على الجسم.']
+  };
+
+  function mountSpring(panel, page) {
     panel.innerHTML = `
       <div class="spring-heading">
         <div><p>الفيزياء · الحركة التوافقية البسيطة</p><h3>مختبر النابض</h3></div>
-        <span>ص ٦–١٩</span>
+        <span class="spring-page"></span>
       </div>
+      <div class="spring-topic"><h4></h4><p></p></div>
       <div class="spring-stage">
-        <svg viewBox="0 0 640 160" role="img" aria-label="كتلة على سطح أفقي متصلة بنابض، مع خط يحدّد موضع التوازن">
+        <svg class="spring-orbit" viewBox="0 0 640 160" role="img" aria-label="حركة دائرية ومسقطها على محور أفقي" hidden>
+          <circle cx="320" cy="68" r="52"/>
+          <line x1="250" y1="134" x2="390" y2="134"/>
+          <line class="orbit-radius" x1="320" y1="68"/>
+          <line class="orbit-projection" y2="134" stroke-dasharray="4 5"/>
+          <circle class="spring-dot orbit-point" r="6"/>
+          <circle class="spring-dot orbit-shadow" cy="134" r="6"/>
+        </svg>
+        <svg class="spring-apparatus" viewBox="0 0 640 160" role="img" aria-label="كتلة على سطح أفقي متصلة بنابض، مع خط يحدّد موضع التوازن">
           <line class="spring-rail" x1="62" y1="126" x2="568" y2="126"/>
           <line class="spring-equilibrium" x1="360" y1="36" x2="360" y2="132"/>
           <rect class="spring-wall" x="61" y="46" width="12" height="80" rx="3"/>
           <path class="spring-coil" fill="none"/>
+          <path class="spring-coil spring-second-coil" fill="none" hidden/>
+          <rect class="spring-wall spring-second-wall" x="567" y="46" width="12" height="80" rx="3" hidden/>
           <rect class="spring-mass" y="76" width="60" height="48" rx="8"/>
         </svg>
-        <p>الخط المتقطّع يمثّل موضع التوازن</p>
+        <p class="spring-stage-label"></p>
       </div>
       <div class="spring-actions">
         <button type="button" class="btn spring-play">تشغيل</button>
@@ -49,6 +77,8 @@
         <div><dt>الزمن الدوري</dt><dd id="springPeriod" dir="ltr"></dd></div>
         <div><dt>الإزاحة</dt><dd id="springPosition" dir="ltr"></dd></div>
         <div><dt>السرعة الموقّعة</dt><dd id="springVelocity" dir="ltr"></dd></div>
+        <div class="spring-force"><dt>قوة الإرجاع</dt><dd id="springForce" dir="ltr"></dd></div>
+        <div class="spring-acceleration"><dt>التسارع</dt><dd id="springAcceleration" dir="ltr"></dd></div>
       </dl>
       <div class="spring-analysis">
         <section>
@@ -101,7 +131,7 @@
 
     function draw() {
       const m = Number(mass.value);
-      const k = Number(stiffness.value);
+      const k = Number(stiffness.value) * (page === 16 ? 2 : 1);
       const a = Number(amplitude.value) / 100;
       const omega = Math.sqrt(k / m);
       const phase = 2 * Math.PI * fraction;
@@ -118,6 +148,8 @@
       get('#springPeriod').textContent = fixed(period) + ' s';
       get('#springPosition').textContent = fixed(displacement * 100) + ' cm';
       get('#springVelocity').textContent = fixed(velocity * 100) + ' cm/s';
+      get('#springForce').textContent = fixed(-k * displacement) + ' N';
+      get('#springAcceleration').textContent = fixed(-k * displacement / m) + ' m/s²';
       get('#springPotentialValue').textContent = fixed(potential) + ' J';
       get('#springKineticValue').textContent = fixed(kinetic) + ' J';
       get('#springPotential').value = potential / total;
@@ -125,6 +157,20 @@
       time.value = Math.round(fraction * 1000);
       time.setAttribute('aria-valuetext', Math.round(fraction * 100) + '٪');
 
+      if (page <= 5) {
+        const orbitX = 320 + 52 * Math.cos(phase);
+        const orbitY = 68 - 52 * Math.sin(phase);
+        const radius = get('.orbit-radius');
+        const projection = get('.orbit-projection');
+        radius.setAttribute('x2', orbitX);
+        radius.setAttribute('y2', orbitY);
+        projection.setAttribute('x1', orbitX);
+        projection.setAttribute('x2', orbitX);
+        projection.setAttribute('y1', orbitY);
+        get('.orbit-point').setAttribute('cx', orbitX);
+        get('.orbit-point').setAttribute('cy', orbitY);
+        get('.orbit-shadow').setAttribute('cx', orbitX);
+      }
       const left = 330 + displacement * 620;
       block.setAttribute('x', left);
       const coils = Array.from({ length: 20 }, (_, i) =>
@@ -132,6 +178,14 @@
       );
       coil.setAttribute('d', ['M73 100', 'L91 100', ...coils, 'L' + (left - 10) + ' 100', 'L' + left + ' 100'].join(' '));
 
+      if (page === 16) {
+        const right = left + 60;
+        const secondCoils = Array.from({ length: 14 }, (_, i) =>
+          'L' + (right + 8 + (551 - right) * (i + 1) / 15) + ' ' + (i % 2 === 0 ? 87 : 113)
+        );
+        get('.spring-second-coil').setAttribute('d',
+          ['M' + right + ' 100', ...secondCoils, 'L567 100'].join(' '));
+      }
       const x = 56 + 544 * fraction;
       marker.setAttribute('x1', x);
       marker.setAttribute('x2', x);
@@ -186,8 +240,29 @@
           : 'جرّب الانتقال من ١ كغ إلى ٤ كغ مع تثبيت ثابت النابض، وقارن الزمن الدوري.';
       });
     });
-    draw();
-    return pause;
+    function setPage(nextPage) {
+      page = nextPage;
+      const topic = springPages[page];
+      const orbit = page <= 5;
+      panel.classList.toggle('spring-energy-focus', page >= 11 && page <= 12 || page === 15);
+      get('.spring-page').textContent = 'صفحة ' + page.toLocaleString('ar');
+      get('.spring-heading h3').textContent = orbit ? 'مختبر الحركة الدائرية' : 'مختبر النابض';
+      get('.spring-topic h4').textContent = topic[0];
+      get('.spring-topic p').textContent = topic[1];
+      get('.spring-orbit').toggleAttribute('hidden', !orbit);
+      get('.spring-apparatus').toggleAttribute('hidden', orbit);
+      get('.spring-second-coil').toggleAttribute('hidden', page !== 16);
+      get('.spring-second-wall').toggleAttribute('hidden', page !== 16);
+      get('.spring-stage-label').textContent = orbit ? 'دوران منتظم ومسقطه الأفقي' :
+        page === 16 ? 'نابضان متماثلان · القيمة المضبوطة هي ثابت كل نابض' : 'الخط المتقطّع يمثّل موضع التوازن';
+      get('.spring-force').hidden = page !== 7;
+      get('.spring-acceleration').hidden = page !== 10;
+      get('fieldset').hidden = page !== 14;
+      draw();
+    }
+
+    setPage(page);
+    return { pause, setPage };
   }
 
   function decay(periods) {
@@ -251,6 +326,7 @@
 
   let cleanup;
   let activeLesson;
+  let springPageUpdate;
   let goToPage;
 
   window.ABU_RENDER_SCIENCE_LAB = function (level, book, page, navigate) {
@@ -282,7 +358,16 @@
 
     const lesson = selection?.lab || (level === 'بكالوريا علمي' &&
       lessons.find(item => item.book === book && page >= item.start && page <= item.end));
-    if (lesson && lesson === activeLesson) return;
+    const spread = document.getElementById('bookSimulation');
+    if (spread) {
+      spread.hidden = !lesson && !physics;
+      spread.closest('.bookwrap').classList.toggle('has-simulation', !spread.hidden);
+    }
+    if (lesson && lesson === activeLesson) {
+      springPageUpdate?.(page);
+      return;
+    }
+    springPageUpdate = null;
     cleanup?.();
     cleanup = null;
     activeLesson = lesson;
@@ -294,9 +379,11 @@
     }
     if (selection) {
       panel.hidden = false;
-      if (lesson.page === 6) {
+      if (lesson.spring) {
         panel.classList.add('spring-lab');
-        cleanup = mountSpring(panel);
+        const spring = mountSpring(panel, page);
+        cleanup = spring.pause;
+        springPageUpdate = spring.setPage;
       } else {
         cleanup = physics.mount(panel, lesson, selection.end);
       }

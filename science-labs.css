@@ -140,3 +140,65 @@
 #scienceLab .physics-plot [data-axis] { text-align: center; }
 #scienceLab .physics-model details { margin-block: 8px; }
 #scienceLab.physics-model summary { min-height: 35px; }
+
+#book .bookwrap.has-simulation {
+  direction: ltr;
+  grid-template-areas: "simulation lesson" "assistant assistant";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 0;
+}
+#book .has-simulation > .viewer,
+#book .has-simulation > #bookSimulation,
+#book .has-simulation > .side { direction: rtl; min-width: 0; }
+#book .has-simulation > .viewer {
+  grid-area: lesson;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+#book .has-simulation > #bookSimulation {
+  grid-area: simulation;
+  align-self: stretch;
+  padding: clamp(10px, 2vw, 22px);
+  border: 1px solid #dce8e5;
+  border-right: 0;
+  border-radius: 16px 0 0 16px;
+  background: #f7fbfa;
+}
+#book .has-simulation > .side { grid-area: assistant; margin-block-start: 16px; }
+#bookSimulation #scienceLab { margin-block: 0; }
+#bookSimulation #physicsLabNavigation { margin-block: 0 12px; }
+#bookSimulation #physicsLabNavigation select { color: #18352e; background: white; }
+#scienceLab .spring-topic {
+  margin-block: 0 12px;
+  padding: 10px 12px;
+  background: var(--spring-stage);
+  border-inline-start: 3px solid var(--spring-accent);
+  border-radius: 6px;
+}
+#scienceLab .spring-topic h4,
+#scienceLab .spring-topic p { margin: 0; }
+#scienceLab .spring-topic p { margin-block-start: 4px; }
+#scienceLab .spring-orbit circle { fill: none; stroke: var(--spring-line); stroke-width: 2; }
+#scienceLab .spring-orbit .spring-dot { fill: var(--spring-accent); stroke: none; }
+#scienceLab .spring-orbit line { stroke: var(--spring-accent); stroke-width: 2; }
+@media (max-width: 820px) {
+  #book .bookwrap.has-simulation {
+    grid-template-areas: "lesson" "simulation" "assistant";
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  #book .has-simulation > .viewer,
+  #book .has-simulation > #bookSimulation { border: 1px solid #dce8e5; border-radius: 16px; }
+  #book .has-simulation > .side { margin-block-start: 0; }
+}
+#scienceLab .spring-stage [hidden] { display: none; }
+#scienceLab.spring-energy-focus .spring-analysis > section:last-child {
+  background: var(--spring-stage);
+  padding: 8px;
+  border-radius: 8px;
+}
+#book .has-simulation > .viewer { border-radius: 0 16px 16px 0; }
+@media (max-width: 820px) {
+  #book .has-simulation > .viewer { border-radius: 16px; }
+}
