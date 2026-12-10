@@ -273,6 +273,7 @@
     const play = panel.querySelector('.spring-play');
     const plot = panel.querySelector('.physics-plot svg');
     let scene;
+    let apparatus;
     let sweepStart;
     let scrubbing = null;
     const asymptote = panel.querySelector('.approach-asymptote');
@@ -363,6 +364,7 @@
         dot.setAttribute('cy', plotY(Math.min(high, Math.max(low, y))));
       }
       scene?.redraw();
+      apparatus?.redraw();
       metrics.innerHTML = lab.measure([...params, x]).map(({ value, label, unit }) =>
         `<div><dt>${label}</dt><dd dir="ltr">${value === null ? '—' :
           format.format(Math.abs(value) < 1e-12 ? 0 : value) + (unit ? ' ' + unit : '')}</dd></div>`
@@ -476,15 +478,21 @@
     plot.addEventListener('lostpointercapture', () => { scrubbing = null; });
 
     if (lab.scene) {
-      scene = window.ABU_SPATIAL_LABS?.mountModel(panel, lab.scene, () => [
-        ...controlsInputs.map(input => Number(input.value)),
-        Number(probe.value)
-      ]);
+      const values = () => [...controlsInputs.map(input => Number(input.value)), Number(probe.value)];
+      scene = window.ABU_SPATIAL_LABS?.mountModel(panel, lab.scene, values);
+      const fallback = panel.querySelector('.spatial-companion');
+      const anchor = fallback || panel.querySelector('.physics-plot');
+      apparatus = window.ABU_APPARATUS_PANEL?.mount(anchor, lab.scene, values, () => {
+        scene?.dispose();
+        scene = undefined;
+        fallback?.remove();
+      });
     }
     draw(true);
     return () => {
       pause();
       scene?.dispose();
+      apparatus?.dispose();
     };
   }
 

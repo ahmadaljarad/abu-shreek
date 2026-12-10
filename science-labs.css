@@ -303,3 +303,20 @@
 #scienceLab .atlas-legend span:nth-child(3) { --neural-color: #986a12; }
 #scienceLab .atlas-credit { font-size: 0.85em; }
 #scienceLab .atlas-credit a { color: #176358; }
+
+#scienceLab .apparatus-viewer:not([hidden]) { display: grid; gap: 7px; margin-block-end: 10px; }
+#scienceLab .apparatus-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+#scienceLab .apparatus-heading h4,
+#scienceLab .apparatus-viewer p { margin: 0; }
+#scienceLab .apparatus-views { display: flex; flex-wrap: wrap; gap: 5px; }
+#scienceLab .apparatus-views button { min-height: 42px; margin: 0; }
+#scienceLab .apparatus-viewer canvas {
+  display: block;
+  width: 100%;
+  height: clamp(245px, 30vw, 370px);
+  border-radius: 12px;
+  background: #101b2a;
+  touch-action: none;
+  cursor: grab;
+}
+#scienceLab .apparatus-viewer canvas:active { cursor: grabbing; }

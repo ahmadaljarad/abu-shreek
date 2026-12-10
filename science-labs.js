@@ -124,6 +124,9 @@
     let frame = null;
     let lastTimestamp = null;
     let period = 1;
+    let apparatus;
+    let displacement = 0;
+    const fallback = get('.spring-apparatus');
 
     function fixed(value) {
       return (Math.abs(value) < 0.005 ? 0 : value).toFixed(2);
@@ -135,7 +138,8 @@
       const a = Number(amplitude.value) / 100;
       const omega = Math.sqrt(k / m);
       const phase = 2 * Math.PI * fraction;
-      const displacement = a * Math.cos(phase);
+      displacement = a * Math.cos(phase);
+      apparatus?.redraw();
       const velocity = -a * omega * Math.sin(phase);
       const potential = k * displacement ** 2 / 2;
       const kinetic = m * velocity ** 2 / 2;
@@ -250,7 +254,15 @@
       get('.spring-topic h4').textContent = topic[0];
       get('.spring-topic p').textContent = topic[1];
       get('.spring-orbit').toggleAttribute('hidden', !orbit);
-      get('.spring-apparatus').toggleAttribute('hidden', orbit);
+      fallback.toggleAttribute('hidden', orbit || Boolean(apparatus?.ready));
+      if (orbit) {
+        apparatus?.dispose();
+        apparatus = undefined;
+      } else if (!apparatus) {
+        apparatus = window.ABU_APPARATUS_PANEL?.mount(fallback, 'spring',
+          () => [displacement, page === 16, page <= 10 || page === 16],
+          () => fallback.setAttribute('hidden', ''));
+      }
       get('.spring-second-coil').toggleAttribute('hidden', page !== 16);
       get('.spring-second-wall').toggleAttribute('hidden', page !== 16);
       get('.spring-stage-label').textContent = orbit ? 'دوران منتظم ومسقطه الأفقي' :
@@ -262,7 +274,13 @@
     }
 
     setPage(page);
-    return { pause, setPage };
+    return {
+      pause() {
+        pause();
+        apparatus?.dispose();
+      },
+      setPage
+    };
   }
 
   function decay(periods) {
