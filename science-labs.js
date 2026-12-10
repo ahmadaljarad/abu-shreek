@@ -489,7 +489,9 @@
     const output = panel.querySelector('output');
     const observation = panel.querySelector('.lab-observation');
     const feedback = panel.querySelector('.lab-feedback');
-    const spatial = lesson.spatial && window.ABU_SPATIAL_LABS?.mount(panel, lesson.spatial, control);
+    const spatial = lesson.spatial === 'nerves'
+      ? window.ABU_ANATOMY_PANEL?.mount(panel, control)
+      : lesson.spatial && window.ABU_SPATIAL_LABS?.mount(panel, control);
     const transport = panel.querySelector('.lab-transport');
     const previous = transport.querySelector('.lab-previous');
     const next = transport.querySelector('.lab-next');

@@ -32,7 +32,7 @@
       const angle = Number(rotation.value) * Math.PI / 180;
       const sin = Math.sin(angle);
       const cos = Math.cos(angle);
-      const unit = Math.min(width, height) * 0.44;
+      const unit = Math.min(width, height) * 0.46;
       const project = ([x, y, z]) => {
         const depth = z * cos - x * sin;
         const scale = 1 / (1 - 0.24 * depth);
@@ -70,20 +70,6 @@
     context.fill();
   }
 
-  const brain = [[0, 0.8, 0.04], [-0.12, 0.76, 0.08], [0.12, 0.76, 0.08],
-    [0, 0.88, 0.02], [-0.09, 0.83, -0.07], [0.09, 0.83, -0.07]];
-  const spinal = [[0, 0.72, 0], [0, 0.55, -0.05], [0, 0.32, -0.12],
-    [0, 0.06, -0.15], [0, -0.23, -0.1]];
-  const arm = [[0, 0.46, -0.09], [0.24, 0.44, 0], [0.4, 0.29, 0.02],
-    [0.54, 0.08, 0.04], [0.67, -0.12, 0.05], [0.74, -0.24, 0.09]];
-  const leg = [[0, -0.14, -0.1], [0.14, -0.28, 0], [0.18, -0.53, 0.02],
-    [0.23, -0.79, 0.01], [0.27, -0.97, 0.07]];
-  const mirror = path => path.map(([x, y, z]) => [-x, y, z]);
-  const body = [
-    [0.9, 0.12, 0.12], [0.73, 0.14, 0.13], [0.59, 0.07, 0.07],
-    [0.47, 0.31, 0.14], [0.29, 0.27, 0.15], [0.02, 0.20, 0.12], [-0.27, 0.22, 0.13]
-  ];
-
   function route(context, project, path, color, width) {
     context.beginPath();
     path.forEach((value, i) => {
@@ -119,53 +105,23 @@
       });
   }
 
-  function nerveScene(context, project, unit, active, pulse) {
-    const rings = body.map(([y, width, depth]) =>
-      Array.from({ length: 25 }, (_, i) => [width * Math.cos(i * tau / 24), y, depth * Math.sin(i * tau / 24)]));
-    rings.forEach(path => route(context, project, path, '#4a7381', 1));
-    for (let i = 0; i < 24; i += 4) route(context, project, rings.map(ring => ring[i]), '#3d6170', 1);
-
-    [arm, mirror(arm), leg, mirror(leg)].forEach(path =>
-      route(context, project, path, active === 2 ? '#f6c880' : '#987b63', active === 2 ? 3 : 1.5));
-    route(context, project, spinal, active === 1 ? '#75f0d7' : '#569e9e', active === 1 ? 4 : 2);
-    brain.forEach(p => point(context, project(p), unit * 0.06, active === 0 ? '#99f9e3' : '#63999b'));
-
-    if (pulse === null) return;
-    const path = [brain[0], ...spinal.slice(0, 3), ...arm];
-    const position = pulse * (path.length - 1);
-    const start = Math.min(path.length - 2, Math.floor(position));
-    const fraction = position - start;
-    const location = path[start].map((value, axis) => value + (path[start+1][axis] - value) * fraction);
-    const projection = project(location);
-    point(context, projection, unit * 0.078, '#2da6a0');
-    point(context, projection, unit * 0.04, '#f4fff1');
-  }
-
-  function mount(panel, kind, control) {
-    const decay = kind === 'decay';
+  function mount(panel, control) {
     const stage = panel.querySelector('.lab-drawing');
     stage.removeAttribute('aria-hidden');
     stage.classList.add('spatial-lab');
     stage.innerHTML = `
-      <canvas role="img" aria-label="${decay ? 'مشهد ثلاثي الأبعاد يميّز النوى المتبقية من المتحللة' :
-        'مخطط ثلاثي الأبعاد مبسّط للدماغ والنخاع الشوكي والأعصاب الطرفية'}"></canvas>
+      <canvas role="img" aria-label="مشهد ثلاثي الأبعاد يميّز النوى المتبقية من المتحللة"></canvas>
       <div class="spatial-actions">
-        <button type="button" class="btn soft spatial-play">${decay ? 'تشغيل مرور الزمن' : 'تتبّع الإشارة إلى اليد'}</button>
+        <button type="button" class="btn soft spatial-play">تشغيل مرور الزمن</button>
         <label>زاوية العرض <input type="range" dir="ltr" class="spatial-rotation" min="-180" max="180" value="18"></label>
       </div>
-      <p class="spatial-legend">${decay ? 'الأخضر: نوى متبقية · الرمادي: نوى تحلّلت' :
-        'التركوازي: الجهاز المركزي · الذهبي: الأعصاب الطرفية'}</p>`;
+      <p class="spatial-legend">الأخضر: نوى متبقية · الرمادي: نوى تحلّلت</p>`;
     const play = stage.querySelector('.spatial-play');
     const idle = play.textContent;
     let frame = null;
     let startTime = null;
-    let pulse = null;
     let startPeriod = 0;
-    const scene = view(stage, (context, project, unit) => {
-      const value = Number(control.value);
-      if (decay) decayScene(context, project, unit, value);
-      else nerveScene(context, project, unit, value, pulse);
-    });
+    const scene = view(stage, (context, project, unit) => decayScene(context, project, unit, Number(control.value)));
 
     function pause() {
       if (frame !== null) cancelAnimationFrame(frame);
@@ -180,24 +136,14 @@
         return;
       }
       startTime ??= timestamp;
-      const seconds = (timestamp - startTime) / 1000;
-      if (decay) {
-        const period = Math.min(6, startPeriod + Math.floor(seconds / 0.85));
-        if (Number(control.value) !== period) {
-          control.value = period;
-          control.dispatchEvent(new Event('input'));
-        }
-        if (period === 6) {
-          pause();
-          return;
-        }
-      } else {
-        pulse = Math.min(1, seconds / 2.4);
-        scene.redraw();
-        if (pulse === 1) {
-          pause();
-          return;
-        }
+      const period = Math.min(6, startPeriod + Math.floor((timestamp - startTime) / 850));
+      if (Number(control.value) !== period) {
+        control.value = period;
+        control.dispatchEvent(new Event('input'));
+      }
+      if (period === 6) {
+        pause();
+        return;
       }
       frame = requestAnimationFrame(tick);
     }
@@ -207,13 +153,7 @@
         pause();
         return;
       }
-      if (decay) {
-        startPeriod = Number(control.value) === 6 ? 0 : Number(control.value);
-      } else if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        pulse = 1;
-        scene.redraw();
-        return;
-      }
+      startPeriod = Number(control.value) === 6 ? 0 : Number(control.value);
       play.textContent = 'إيقاف مؤقت';
       frame = requestAnimationFrame(tick);
     });

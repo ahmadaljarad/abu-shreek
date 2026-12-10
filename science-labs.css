@@ -252,3 +252,54 @@
 @media (prefers-reduced-motion: reduce) {
   #scienceLab .lab-drawing .new { animation: none; }
 }
+
+#scienceLab .anatomy-atlas { direction: rtl; }
+#scienceLab .atlas-toolbar,
+#scienceLab .atlas-footer,
+#scienceLab .atlas-legend,
+#scienceLab .atlas-credit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#scienceLab .atlas-toolbar button,
+#scienceLab .atlas-footer button,
+#scienceLab .atlas-zoom button { min-height: 44px; margin: 0; }
+#scienceLab .atlas-toolbar button[aria-pressed=true] { background: #0c7467; color: white; }
+#scienceLab .atlas-viewport {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #101a2a;
+}
+#scienceLab .atlas-viewport canvas { height: clamp(360px, 42vw, 560px); touch-action: none; }
+#scienceLab .atlas-zoom {
+  display: grid;
+  gap: 6px;
+  position: absolute;
+  inset-inline-end: 10px;
+  inset-block-start: 10px;
+}
+#scienceLab .atlas-zoom button { min-width: 44px; }
+#scienceLab .atlas-status:not([hidden]) {
+  position: absolute;
+  inset: auto 16px 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #182b3d;
+  color: #eef7fc;
+}
+#scienceLab .atlas-footer p,
+#scienceLab .atlas-legend,
+#scienceLab .atlas-credit,
+#scienceLab .atlas-status { margin: 0; }
+#scienceLab .atlas-legend span::before {
+  content: '';
+  display: inline-block;
+  margin-inline-end: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--neural-color, #b15949);
+}
+#scienceLab .atlas-legend span:nth-child(2) { --neural-color: #537da9; }
+#scienceLab .atlas-legend span:nth-child(3) { --neural-color: #986a12; }
+#scienceLab .atlas-credit { font-size: 0.85em; }
+#scienceLab .atlas-credit a { color: #176358; }
