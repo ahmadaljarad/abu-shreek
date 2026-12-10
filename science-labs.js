@@ -329,7 +329,7 @@
       explanation: 'نضيف صفاً من ٥ خانات وعموداً من ٤ خانات، فيصبح المجموع ٢٥.'
     },
     {
-      book: 'bac-sci-chemistry.pdf', start: 12, end: 12,
+      book: 'bac-sci-chemistry.pdf', start: 12, end: 19,
       title: 'عمر النصف', label: 'عدد أعمار النصف المنقضية',
       max: 6, initial: 0, min: 0, update: decay,
       task: 'ابدأ بـ٦٤ نواة وتتبّع العدد المتوقع للنوى المتبقية بعد كل عمر نصف.',
@@ -338,7 +338,7 @@
       explanation: 'في النموذج ينخفض العدد من ٦٤ إلى ٣٢، ثم من ٣٢ إلى ١٦.'
     },
     {
-      book: 'bac-sci-biology.pdf', start: 9, end: 10,
+      book: 'bac-sci-biology.pdf', start: 8, end: 19,
       title: 'أقسام الجهاز العصبي', label: 'اختر بنية من الجهاز العصبي',
       choices: nervousParts.map(part => part[0]), initial: 0, update: nervousSystem,
       task: 'اختر بنية وتتبّع القسم الذي تنتمي إليه، ثم اقرأ وظيفتها.',
@@ -347,7 +347,7 @@
       explanation: 'يتألف الجهاز العصبي المركزي من الدماغ والنخاع الشوكي.'
     },
     {
-      book: 'bac-sci-biology.pdf', start: 20, end: 23,
+      book: 'bac-sci-biology.pdf', start: 20, end: 25,
       title: 'مسار الإشارة في العصبون', label: 'الجزء الذي تريد استكشافه',
       choices: neuron.map(stage => stage[0]), initial: 0, update: index => pathway(neuron, index),
       task: 'تتبّع الإشارة من الاستطالات الشجيرية إلى النهاية المحورية.',
@@ -356,7 +356,7 @@
       explanation: 'ينتشر جهد الفعل على طول المحوار وصولاً إلى نهاياته.'
     },
     {
-      book: 'bac-sci-biology.pdf', start: 59, end: 60,
+      book: 'bac-sci-biology.pdf', start: 59, end: 62,
       title: 'الفعل المنعكس في الركبة', label: 'محطة الإشارة',
       choices: reflex.map(stage => stage[0]), initial: 0, update: index => pathway(reflex, index),
       task: 'انتقل من محطة إلى أخرى بالترتيب. تتبّع كيف تنتقل الإشارة من المستقبل إلى العضلة.',
@@ -365,6 +365,31 @@
       explanation: 'يوصل العصبون الحركي الإشارة إلى العضلة، بينما يوصل الحسي الإشارة إلى النخاع.'
     }
   ];
+
+  const preparedExplorers = new WeakMap();
+
+  function explorerLesson(explorer) {
+    if (!preparedExplorers.has(explorer)) {
+      preparedExplorers.set(explorer, {
+        ...explorer,
+        label: 'اختر حالة للمقارنة',
+        initial: 0,
+        choices: explorer.examples.map(([name]) => name),
+        task: explorer.prompt,
+        answers: explorer.start % 2 ? [...explorer.answers.slice(1), explorer.answers[0]] : explorer.answers,
+        correct: explorer.start % 2 ? explorer.answers.length - 1 : 0,
+        update(index) {
+          const [name, diagram, observation] = explorer.examples[index];
+          return {
+            value: name,
+            observation,
+            drawing: '<div class="lab-branches lab-case" dir="auto"><span class="new">' + diagram + '</span></div>'
+          };
+        }
+      });
+    }
+    return preparedExplorers.get(explorer);
+  }
 
   let cleanup;
   let activeLesson;
@@ -377,8 +402,11 @@
     const physics = level === 'بكالوريا علمي' && book === 'bac-sci-physics.pdf'
       ? window.ABU_PHYSICS_LABS : null;
     const isScientific = level === 'بكالوريا علمي';
-    const extraModels = isScientific ? window.ABU_ADDITIONAL_LABS?.[book] || [] : [];
-    const bookLessons = isScientific ? lessons.filter(item => item.book === book) : [];
+    const chapterLabs = isScientific ? window.ABU_CHAPTER_LABS?.[book] : undefined;
+    const extraModels = isScientific
+      ? [...(window.ABU_ADDITIONAL_LABS?.[book] || []), ...(chapterLabs?.graphs || [])] : [];
+    const chapterExplorers = (chapterLabs?.explorers || []).map(explorerLesson);
+    const bookLessons = isScientific ? [...lessons.filter(item => item.book === book), ...chapterExplorers] : [];
     const extra = extraModels.find(item => page >= item.page && page <= item.end);
     const selection = physics?.at(page) || (extra && { lab: extra, end: extra.end });
     const catalogue = physics?.catalogue || [...extraModels, ...bookLessons]

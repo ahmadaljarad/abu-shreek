@@ -221,8 +221,11 @@
         <p data-axis="y">${lab.axes[1]}</p>
         <svg viewBox="0 0 640 230" role="img" aria-label="${lab.axes[1]} بدلالة ${lab.axes[0]}">
           <g class="physics-ticks"></g>
-          <path class="spring-curve" fill="none"/>
-          <g class="physics-points"></g>
+          <defs><clipPath id="physicsPlotClip"><rect x="78" y="6" width="547" height="202"/></clipPath></defs>
+          <g clip-path="url(#physicsPlotClip)">
+            <path class="spring-curve" fill="none"/>
+            <g class="physics-points"></g>
+          </g>
           <line class="spring-marker" y1="12" y2="202"/>
           <circle class="spring-dot" r="6"/>
         </svg>
@@ -266,7 +269,7 @@
 
     for (let i = 0; i <= 4; i++) {
       const fx = i / 4;
-      const x = min + fx * (max - min);
+      const x = step === 1 ? Math.round(min + fx * (max - min)) : min + fx * (max - min);
       const y = low + fx * (high - low);
       const line = document.createElementNS(svgNS, 'path');
       line.setAttribute('class', 'spring-grid');
