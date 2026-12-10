@@ -184,11 +184,11 @@
       if (vector) {
         const [y, z, x] = values().map(value => value / 7);
         const origin = [0, 0, 0];
-        const node = [x, z, y];
+        const node = [x, z, -y];
         [
-          [[-1, 0, 0], [1, 0, 0], 'س', '#83e7d2'],
-          [[0, 0, -1], [0, 0, 1], 'ص', '#f4c578'],
-          [[0, -1, 0], [0, 1, 0], 'ع', '#a4baff']
+          [[-1, 0, 0], [1, 0, 0], 'x', '#83e7d2'],
+          [[0, 0, 1], [0, 0, -1], 'y', '#f4c578'],
+          [[0, -1, 0], [0, 1, 0], 'z', '#a4baff']
         ].forEach(([from, to, label, color]) => {
           route(context, project, [from, to], color, 1.5);
           const tip = project(to.map(value => value * 1.07));
@@ -197,7 +197,7 @@
           context.fillText(label, tip.x, tip.y);
         });
         context.setLineDash([4, 4]);
-        route(context, project, [origin, [x, 0, 0], [x, 0, y], node], '#86a8b6', 1.5);
+        route(context, project, [origin, [x, 0, 0], [x, 0, -y], node], '#86a8b6', 1.5);
         context.setLineDash([]);
         route(context, project, [origin, node], '#e6fff6', 2);
         point(context, project(node), unit * 0.045, '#ffffff');

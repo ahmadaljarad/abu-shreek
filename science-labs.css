@@ -320,3 +320,31 @@
   cursor: grab;
 }
 #scienceLab .apparatus-viewer canvas:active { cursor: grabbing; }
+
+#scienceLab .lesson-scene {
+  display: grid;
+  gap: 6px;
+  margin-block: 4px 12px;
+}
+#scienceLab .lesson-scene h4 { margin: 0; }
+#scienceLab .lesson-scene canvas {
+  width: 100%;
+  height: clamp(185px, 26vw, 270px);
+  display: block;
+  background: radial-gradient(ellipse at 50% 30%, #223d54, #111e2e 75%);
+  border-radius: 12px;
+}
+#scienceLab .physics-points line { stroke: var(--spring-accent); opacity: .43; stroke-width: 1.6; }
+#scienceLab .plot-reference line { stroke: light-dark(#895c08, #f8cb72); stroke-width: 2; stroke-dasharray: 6 6; }
+#scienceLab .plot-y-guide { stroke: var(--spring-line); stroke-width: 1; stroke-dasharray: 3 6; }
+#scienceLab .physics-plot .plot-reading {
+  fill: var(--spring-ink);
+  paint-order: stroke;
+  stroke: var(--spring-stage);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+#scienceLab .apparatus-coordinates {
+  justify-self: center;
+  font-variant-numeric: tabular-nums;
+}

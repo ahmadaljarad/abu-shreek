@@ -510,6 +510,7 @@
     const spatial = lesson.spatial === 'nerves'
       ? window.ABU_ANATOMY_PANEL?.mount(panel, control)
       : lesson.spatial && window.ABU_SPATIAL_LABS?.mount(panel, control);
+    const illustration = spatial ? null : window.ABU_LESSON_SCENES?.caseScene(panel, lesson, book);
     const transport = panel.querySelector('.lab-transport');
     const previous = transport.querySelector('.lab-previous');
     const next = transport.querySelector('.lab-next');
@@ -522,7 +523,7 @@
     if (spatial) cleanup = spatial.dispose;
     else {
       transport.hidden = false;
-      cleanup = pause;
+      cleanup = () => { pause(); illustration?.dispose(); };
     }
 
     function pause() {
@@ -574,7 +575,9 @@
       playback = requestAnimationFrame(tick);
     });
     function update() {
-      const result = lesson.update(Number(control.value));
+      const index = Number(control.value);
+      const result = lesson.update(index);
+      illustration?.update(index);
       if (spatial) {
         spatial.redraw();
       } else {

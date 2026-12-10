@@ -150,12 +150,12 @@ function gas(root) {
 function vector(root) {
   const grid = new THREE.GridHelper(2.6, 12, 0x537a83, 0x35505d);
   root.add(grid);
-  const directions = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0)];
+  const directions = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0)];
   const colors = [0x73ead8, 0xffce81, 0xaabdff];
   directions.forEach((axis, i) => {
     const start = axis.clone().multiplyScalar(-1.3);
     root.add(new THREE.ArrowHelper(axis, start, 2.6, colors[i], 0.13, 0.075));
-    label(['س', 'ص', 'ع'][i], ['#73ead8', '#ffce81', '#aabdff'][i], root)
+    label(['x', 'y', 'z'][i], ['#73ead8', '#ffce81', '#aabdff'][i], root)
       .position.copy(axis.clone().multiplyScalar(1.43));
   });
   const dot = mesh(new THREE.SphereGeometry(0.056, 20, 16), material(0xfffaf0, { emissive: 0x687a83 }), root);
@@ -165,7 +165,7 @@ function vector(root) {
   const points = [origin, new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   const guide = line(points, 0xa6c0cf, root, true);
   return ([y, z, x]) => {
-    dot.position.set(x / 6, z / 6, y / 6);
+    dot.position.set(x / 6, z / 6, -y / 6);
     const length = dot.position.length();
     arrow.visible = length > 0.001;
     if (arrow.visible) {

@@ -227,9 +227,12 @@
             <path class="spring-curve" fill="none"/>
             ${lab.approach ? '<line class="approach-asymptote" y1="12" y2="202"/>' : ''}
             <g class="physics-points"></g>
+            <g class="plot-reference"></g>
+            <line class="plot-y-guide" x1="84" x2="619"/>
           </g>
           <line class="spring-marker" y1="12" y2="202"/>
           <circle class="spring-dot" r="6"/>
+          <text class="plot-reading" text-anchor="end"></text>
         </svg>
         <p data-axis="x">${lab.axes[0]}</p>
       </div>
@@ -272,6 +275,10 @@
     const metrics = panel.querySelector('.spring-metrics');
     const play = panel.querySelector('.spring-play');
     const plot = panel.querySelector('.physics-plot svg');
+    const yGuide = panel.querySelector('.plot-y-guide');
+    const reading = panel.querySelector('.plot-reading');
+    const references = panel.querySelector('.plot-reference');
+    const illustration = window.ABU_LESSON_SCENES?.graph(panel, lab, subject);
     let scene;
     let apparatus;
     let sweepStart;
@@ -325,10 +332,30 @@
           point.setAttribute('cx', plotX(x));
           point.setAttribute('cy', plotY(y));
           point.setAttribute('r', 4);
-          points.append(point);
+          const stem = document.createElementNS(svgNS, 'line');
+          stem.setAttribute('x1', plotX(x));
+          stem.setAttribute('x2', plotX(x));
+          stem.setAttribute('y1', plotY(Math.min(high, Math.max(low, 0))));
+          stem.setAttribute('y2', plotY(y));
+          points.append(stem, point);
         } else {
           path += `${connected ? 'L' : 'M'}${plotX(x)} ${plotY(y)} `;
           connected = true;
+        }
+      }
+      references.replaceChildren();
+      if (lab.file === 'math-1') {
+        function reference(x1,y1,x2,y2) {
+          const line = document.createElementNS(svgNS,'line');
+          for (const [attribute,value] of Object.entries({ x1:plotX(x1), y1:plotY(y1), x2:plotX(x2), y2:plotY(y2) })) {
+            line.setAttribute(attribute,value);
+          }
+          references.append(line);
+        }
+        if (lab.page === 19) reference(min,1,max,1);
+        if (lab.page === 29) {
+          reference(params[0],low,params[0],high);
+          reference(min,min,max,max);
         }
       }
       curve.setAttribute('d', path);
@@ -358,13 +385,20 @@
       marker.setAttribute('x1', plotX(x));
       dot.classList.toggle('approach-clipped', Number.isFinite(y) && (y < low || y > high));
       marker.setAttribute('x2', plotX(x));
-      dot.style.display = Number.isFinite(y) ? '' : 'none';
+      dot.style.display = yGuide.style.display = reading.style.display = Number.isFinite(y) ? '' : 'none';
       if (Number.isFinite(y)) {
+        const clipY = plotY(Math.min(high, Math.max(low,y)));
+        yGuide.setAttribute('y1', clipY);
+        yGuide.setAttribute('y2', clipY);
+        reading.setAttribute('x','612');
+        reading.setAttribute('y',Math.min(198,Math.max(28,clipY-8)));
+        reading.textContent = '(' + format.format(x) + ', ' + format.format(Math.abs(y) < 1e-12 ? 0 : y) + ')';
         dot.setAttribute('cx', plotX(x));
         dot.setAttribute('cy', plotY(Math.min(high, Math.max(low, y))));
       }
       scene?.redraw();
       apparatus?.redraw();
+      illustration?.update([...params, x],y);
       metrics.innerHTML = lab.measure([...params, x]).map(({ value, label, unit }) =>
         `<div><dt>${label}</dt><dd dir="ltr">${value === null ? '—' :
           format.format(Math.abs(value) < 1e-12 ? 0 : value) + (unit ? ' ' + unit : '')}</dd></div>`
@@ -493,6 +527,7 @@
       pause();
       scene?.dispose();
       apparatus?.dispose();
+      illustration?.dispose();
     };
   }
 

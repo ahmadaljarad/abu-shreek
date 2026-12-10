@@ -20,9 +20,20 @@
         </div>
       </div>
       <canvas role="img" aria-label="${description}"></canvas>
+      ${kind === 'vector' ? '<output class="apparatus-coordinates" dir="ltr" aria-label="إحداثيات النقطة"></output>' : ''}
       <p>اسحب لتدوير المجسّم. استخدم أدوات الدرس لتغيير قيم التجربة.</p>`;
     anchor.before(section);
     const canvas = section.querySelector('canvas');
+    const coordinates = section.querySelector('.apparatus-coordinates');
+    const number = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
+
+    function redraw() {
+      if (coordinates) {
+        const [y, z, x] = values().map(value => number.format(value));
+        coordinates.textContent = 'M(x, y, z) = (' + x + ', ' + y + ', ' + z + ')';
+      }
+      ready?.redraw();
+    }
     let ready;
     let disposed = false;
 
@@ -30,12 +41,12 @@
       if (!ready || disposed) return;
       section.hidden = false;
       onReady?.();
-      ready.redraw();
+      redraw();
     }
 
     async function load() {
       try {
-        const { connect } = await import('./lab-apparatus.mjs?v=1');
+        const { connect } = await import('./lab-apparatus.mjs?v=2');
         if (disposed) return;
         ready = connect(canvas, kind, values);
         show();
@@ -51,7 +62,7 @@
     load();
     return {
       get ready() { return Boolean(ready); },
-      redraw() { ready?.redraw(); },
+      redraw,
       dispose() {
         disposed = true;
         ready?.dispose();
