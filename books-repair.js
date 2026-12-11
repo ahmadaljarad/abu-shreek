@@ -56,7 +56,7 @@ async function load(f){
  activeBookFile=f;
  window.ABU_RENDER_SCIENCE_LAB?.();
  document.getElementById('abuPdfFallback')?.remove();const o=options();o.querySelectorAll('button[data-book]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.book===f)));
- state.pdf=null;state.page=1;state.pageText='';const canvas=document.getElementById('pdfCanvas');window.ABU_DERIVATIVE_LAB?.clear(canvas);if(canvas){canvas.width=0;canvas.height=0}
+ state.pdf=null;state.page=1;state.pageText='';const canvas=document.getElementById('pdfCanvas');window.ABU_MATH_BOOK_LINKS?.clear(canvas);if(canvas){canvas.width=0;canvas.height=0}
  const label=document.getElementById('pageLabel');if(label)label.textContent='صفحة 1';
  hint('جارٍ فتح الكتاب...');
  const folder=f.replace(/\.pdf$/i,'');
@@ -151,12 +151,12 @@ const originalRender=window.renderPage;
 window.renderPage=async function(){
  document.getElementById('abuSelectionOverlay')?.remove();selecting=false;
  const canvas=document.getElementById('pdfCanvas');
- window.ABU_DERIVATIVE_LAB?.clear(canvas);
+ window.ABU_MATH_BOOK_LINKS?.clear(canvas);
  if(!state.imageBook){
   const pdf=state.pdf, page=state.page, file=activeBookFile;
   await originalRender(file);
   if(pdf&&state.pdf===pdf&&state.page===page&&activeBookFile===file){
-   window.ABU_DERIVATIVE_LAB?.attach(canvas,file,page);
+   window.ABU_MATH_BOOK_LINKS?.attach(canvas,file,page);
   }
   return;
  }
@@ -174,7 +174,7 @@ window.renderPage=async function(){
   if(state.page!==current||state.imageFile!==file)return;
   canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
   canvas.getContext('2d').drawImage(img,0,0);
-  window.ABU_DERIVATIVE_LAB?.attach(canvas,file,current);
+  window.ABU_MATH_BOOK_LINKS?.attach(canvas,file,current);
   hint('الصفحة معروضة بصورة واضحة.');
  };
  img.onerror=function(){hint('تعذّر تحميل صورة الصفحة. يمكنك فتح ملف PDF الأصلي.')};

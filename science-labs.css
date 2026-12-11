@@ -477,8 +477,8 @@
 #scienceLab .derivative-feedback[data-state=correct] { color: light-dark(#146445, #a4f0ce); }
 #scienceLab .derivative-feedback[data-state=error] { color: light-dark(#9e3232, #ffc4bb); }
 
-#book .book-derivative-figures { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
-#book .book-derivative-target {
+#book .book-math-figures { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
+#book .book-math-target {
   position: absolute;
   display: flex;
   align-items: end;
@@ -494,9 +494,9 @@
   line-height: 1.15;
   box-sizing: border-box;
 }
-#book .book-derivative-target:focus-visible,
-#book .book-derivative-target:hover { outline: 2px solid #087568; background: #59bbaa28; }
-#book .book-derivative-target span {
+#book .book-math-target:focus-visible,
+#book .book-math-target:hover { outline: 2px solid #087568; background: #59bbaa28; }
+#book .book-math-target span {
   position: absolute;
   inset-inline: 0;
   inset-block-end: 0;
@@ -510,3 +510,14 @@
   text-shadow: none;
   pointer-events: none;
 }
+
+#book .book-math-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 7px;
+  margin-block: 0 10px;
+}
+#book .book-math-shortcuts button { min-height: 44px; margin: 0; }
+#book .book-math-target span { width: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

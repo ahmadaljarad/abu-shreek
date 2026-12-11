@@ -14,11 +14,6 @@
     { model: 'sine', a: 0, answer: 1, hint: 'مشتقة sin(x) هي cos(x). ما قيمة cos(0)؟', solution: 'الميل عند الصفر يساوي cos(0) = 1.' }
   ];
 
-  const figureLinks = [
-    { mode: 'secant', label: 'استكشف المماس', title: 'افتح تجربة تكوّن المماس', left: 11.8, top: 12.6, width: 20.4, height: 14.8 },
-    { mode: 'approximation', label: 'جرّب التقريب', title: 'افتح تجربة التقريب بالمماس', left: 11.8, top: 29.6, width: 20.4, height: 14.8 }
-  ];
-
   const minA = -1.8;
   const maxA = 1.8;
   const maxH = 1.4;
@@ -454,37 +449,5 @@
     return () => { stop(); observer.disconnect(); };
   }
 
-  function attach(canvas, file, page) {
-    if (file !== 'bac-sci-math-1.pdf' || page !== 68 || !document.getElementById('mathDerivativeLab')) return;
-    if (canvas.parentElement.classList.contains('book-derivative-figures')) return;
-    const frame = document.createElement('div');
-    frame.className = 'book-derivative-figures';
-    canvas.before(frame);
-    frame.append(canvas);
-    for (const item of figureLinks) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'book-derivative-target';
-      const label = document.createElement('span');
-      label.textContent = item.label;
-      button.append(label);
-      button.setAttribute('aria-label', item.title);
-      Object.assign(button.style, {
-        left: item.left + '%', top: item.top + '%', width: item.width + '%', height: item.height + '%'
-      });
-      button.addEventListener('click', () => {
-        document.getElementById('mathDerivativeLab')?.dispatchEvent(
-          new CustomEvent('abu:show-derivative-figure', { detail: item.mode })
-        );
-      });
-      frame.append(button);
-    }
-  }
-
-  function clear(canvas) {
-    const frame = canvas?.parentElement;
-    if (frame?.classList.contains('book-derivative-figures')) frame.replaceWith(canvas);
-  }
-
-  window.ABU_DERIVATIVE_LAB = { mount, attach, clear };
+  window.ABU_DERIVATIVE_LAB = { mount };
 })();

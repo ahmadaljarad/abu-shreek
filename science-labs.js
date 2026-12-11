@@ -430,6 +430,11 @@
     const catalogue = physics?.catalogue || [...extraModels, ...bookLessons]
       .sort((a, b) => (a.page ?? a.start) - (b.page ?? b.start));
     const lesson = selection?.lab || bookLessons.find(item => page >= item.start && page <= item.end);
+    if (lesson && (book === 'bac-sci-math-1.pdf' || book === 'bac-sci-math-2.pdf')) {
+      panel.dataset.mathBook = book;
+    } else {
+      delete panel.dataset.mathBook;
+    }
     if (navigation) {
       navigation.hidden = !catalogue.length || !navigate;
       if (!navigation.hidden) {
