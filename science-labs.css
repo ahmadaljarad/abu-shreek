@@ -348,3 +348,50 @@
   justify-self: center;
   font-variant-numeric: tabular-nums;
 }
+
+#scienceLab .math-self-study {
+  margin-block: 12px;
+  border: 1px solid var(--spring-line, #aac8be);
+  border-radius: 12px;
+  background: var(--spring-stage, #f8fcfa);
+}
+#scienceLab .math-study-summary { display: flex; align-items: center; gap: 8px; padding: 10px 12px; min-height: 44px; cursor: pointer; }
+#scienceLab .math-study-summary::-webkit-details-marker { display: none; }
+#scienceLab .math-study-summary::before { content: '▸'; transform: rotate(180deg); }
+#scienceLab .math-self-study[open] .math-study-summary::before { transform: rotate(90deg); }
+#scienceLab .math-study-progress { margin-inline-start: auto; font-size: .9em; }
+#scienceLab .math-study-main { padding: 0 12px 12px; }
+#scienceLab .math-study-main h4 { margin: 0 0 6px; }
+#scienceLab .math-study-main p { margin-block: 4px 10px; }
+#scienceLab .math-study-section ol { padding-inline-start: 22px; }
+#scienceLab .math-study-section ol li { margin-block: 6px; text-align: start; }
+#scienceLab .math-study-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 8px; }
+#scienceLab .math-study-actions .btn { margin: 0; min-height: 44px; white-space: normal; }
+#scienceLab .math-study-actions .btn[aria-pressed=true] {
+  background: light-dark(#07675a, #68d6c0);
+  color: light-dark(#fff, #092922);
+}
+#scienceLab .math-study-activity fieldset { margin-block: 8px; }
+#scienceLab .math-study-option {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: normal;
+  min-height: 40px;
+  padding-inline: 5px;
+}
+#scienceLab .math-study-option input { width: auto; margin: 0; }
+#scienceLab .math-study-activity input[type=text] {
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--spring-line, #9bb9af);
+  border-radius: 7px;
+  font: inherit;
+  color: inherit;
+  background: var(--spring-surface, white);
+  box-sizing: border-box;
+}
+#scienceLab .math-study-feedback[data-state=correct] { color: light-dark(#146445, #a4f0ce); font-weight: 700; }
+#scienceLab .math-study-feedback[data-state=error] { color: light-dark(#9e3232, #ffc4bb); }
+#scienceLab .math-study-note:not(:empty) { padding: 8px 10px; border-inline-start: 3px solid var(--spring-accent, #087c67); }
+#scienceLab .math-study-note p:last-child { margin-bottom: 0; }

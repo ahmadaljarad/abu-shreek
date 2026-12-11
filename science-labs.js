@@ -481,6 +481,7 @@
       } else {
         const subject = physics ? 'الفيزياء' : book.includes('math') ? 'الرياضيات' : 'الكيمياء';
         cleanup = window.ABU_PHYSICS_LABS.mount(panel, lesson, selection.end, subject);
+        window.ABU_MATH_STUDY?.mount(panel, book, lesson.page);
       }
       return;
     }
@@ -605,5 +606,6 @@
     });
     update();
     panel.hidden = false;
+    window.ABU_MATH_STUDY?.mount(panel, book, lesson.start);
   };
 })();
