@@ -130,18 +130,25 @@
       hSlider.value = String(h);
     }
 
-    function point(position, color, label) {
+    function point(position, color, label, { dx = 0, dy = -12, hollow = false } = {}) {
       ctx.beginPath();
-      ctx.arc(position.x, position.y, 6, 0, 2 * Math.PI);
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.strokeStyle = '#142435';
+      ctx.arc(position.x, position.y, hollow ? 7 : 6, 0, 2 * Math.PI);
+      if (!hollow) {
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+      ctx.strokeStyle = hollow ? color : '#142435';
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.font = '600 14px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = ink.text;
-      ctx.fillText(label, position.x + (label === 'A' ? -12 : 12), position.y - 11);
+      ctx.strokeStyle = '#142435';
+      ctx.lineWidth = 3;
+      const x = clamp(position.x + dx, view.frame.left + 8, view.frame.right - 8);
+      const y = clamp(position.y + dy, view.frame.top + 13, view.frame.bottom - 3);
+      ctx.strokeText(label, x, y);
+      ctx.fillText(label, x, y);
     }
 
     function path(nodes, color, width = 2, dash = []) {
@@ -215,11 +222,16 @@
         } else {
           const approximation = screen(b, estimate);
           path([pB, approximation], ink.estimate, 2.5, [3, 3]);
-          point(approximation, ink.estimate, 'P');
+          if (Math.hypot(pB.x-pA.x, pB.y-pA.y) > 10) {
+            point(pB, ink.secant, 'M', { dx: -14, dy: 17 });
+            point(approximation, ink.estimate, 'P', { dx: 14, hollow: true });
+          }
         }
       }
-      point(pA, ink.tangent, 'A');
-      if (Math.hypot(pB.x-pA.x, pB.y-pA.y) > 10) point(pB, ink.secant, 'B');
+      point(pA, ink.tangent, 'A', { dx: -12 });
+      if (mode === 'secant' && Math.hypot(pB.x-pA.x, pB.y-pA.y) > 10) {
+        point(pB, ink.secant, 'B', { dx: 12 });
+      }
       ctx.restore();
     }
 
@@ -260,8 +272,12 @@
       mode = next;
       modeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.derivativeMode === next)));
       const approximation = next === 'approximation';
+      hSlider.setAttribute('aria-label', approximation ? 'حرّك النقطة M' : 'حرّك النقطة B');
+      canvas.setAttribute('aria-label', approximation
+        ? 'منحنى التابع والمماس، والنقطة M على المنحنى وتقديرها P على المماس'
+        : 'منحنى التابع ونقطتا A وB والقاطع والمماس. يمكن تغيير النقطتين من الأدوات تحت الرسم.');
       get('.derivative-task').textContent = approximation
-        ? 'على نفس قيمة x، قارن النقطة B على المنحنى بالنقطة P على المماس. صغّر h وشوف كيف بيتغيّر الخطأ.'
+        ? 'على نفس قيمة x، قارن النقطة M على المنحنى بالنقطة P على المماس. صغّر h وشوف كيف بيتغيّر الخطأ.'
         : 'اسحب A أو B على المنحنى. قرّب B من A وقارن ميل الخط الذهبي بميل المماس الأزرق.';
       get('.derivative-key').innerHTML = '<span class="key-function">المنحنى</span>' +
         '<span class="key-tangent">المماس</span>' +

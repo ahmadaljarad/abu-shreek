@@ -48,7 +48,20 @@
 
   function element(tag, label, className) {
     const node = document.createElement(tag);
-    if (label) node.textContent = label;
+    if (label) {
+      // Give coordinate pairs and triples their own writing direction inside Arabic prose.
+      const segments = label.split(/(\([−+-]?[0-9]+(?:\.[0-9]+)?(?:,\s*[−+-]?[0-9]+(?:\.[0-9]+)?){1,2}\))/u);
+      segments.forEach((text, index) => {
+        if (index % 2 === 0) {
+          node.append(text);
+        } else {
+          const math = document.createElement('bdi');
+          math.dir = 'ltr';
+          math.textContent = text;
+          node.append(math);
+        }
+      });
+    }
     if (className) node.className = className;
     return node;
   }
