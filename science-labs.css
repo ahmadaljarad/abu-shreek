@@ -395,3 +395,118 @@
 #scienceLab .math-study-feedback[data-state=error] { color: light-dark(#9e3232, #ffc4bb); }
 #scienceLab .math-study-note:not(:empty) { padding: 8px 10px; border-inline-start: 3px solid var(--spring-accent, #087c67); }
 #scienceLab .math-study-note p:last-child { margin-bottom: 0; }
+
+#scienceLab .derivative-lab { display: grid; gap: 12px; }
+#scienceLab .derivative-toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+}
+#scienceLab .derivative-toolbar > label { flex: 1 1 115px; max-width: 200px; }
+#scienceLab .derivative-toolbar select { margin: 3px 0 0; color: var(--spring-ink); background: var(--spring-surface); }
+#scienceLab .derivative-modes,
+#scienceLab .derivative-actions,
+#scienceLab .derivative-key { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+#scienceLab .derivative-lab button { min-height: 44px; margin: 0; }
+#scienceLab .derivative-lab button[aria-pressed=true] {
+  background: light-dark(#087568, #77e6ce);
+  color: light-dark(#fff, #082f26);
+}
+#scienceLab .derivative-lab p,
+#scienceLab .derivative-lab dl { margin: 0; }
+#scienceLab .derivative-stage { background: #101f30; color: #eaf4fb; border-radius: 12px; }
+#scienceLab .derivative-stage canvas {
+  display: block;
+  width: 100%;
+  height: clamp(245px, 30vw, 370px);
+  touch-action: none;
+  cursor: grab;
+}
+#scienceLab .derivative-stage canvas:active { cursor: grabbing; }
+#scienceLab .derivative-key { justify-content: center; padding: 2px 6px 10px; }
+#scienceLab .derivative-key span { display: flex; align-items: center; gap: 5px; }
+#scienceLab .derivative-key span::before { content: ''; width: 13px; border-block-start: 2px solid currentColor; }
+#scienceLab .key-function { color: #78e8d1; }
+#scienceLab .key-tangent { color: #9abaff; }
+#scienceLab .key-tangent::before,
+#scienceLab .key-approximation::before { border-block-start-style: dashed; }
+#scienceLab .key-secant { color: #ffd084; }
+#scienceLab .key-approximation { color: #f9a1ca; }
+#scienceLab .derivative-controls,
+#scienceLab .derivative-readouts {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+}
+#scienceLab .derivative-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 75px;
+  align-items: center;
+  gap: 6px;
+}
+#scienceLab .derivative-control input[type=range] { grid-column: 1 / -1; margin: 0; }
+#scienceLab .derivative-control input[type=number],
+#scienceLab #derivativeAnswer {
+  margin: 0;
+  box-sizing: border-box;
+  min-height: 44px;
+  border: 1px solid var(--spring-line);
+  border-radius: 8px;
+  background: var(--spring-surface);
+  color: inherit;
+  font: inherit;
+  padding: 4px 8px;
+}
+#scienceLab .derivative-readouts div {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--spring-stage);
+}
+#scienceLab .derivative-readouts dd { margin: 3px 0 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+#scienceLab .derivative-formulas { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#scienceLab .derivative-practice {
+  border: 1px solid var(--spring-line);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+#scienceLab .derivative-practice summary { min-height: 36px; cursor: pointer; }
+#scienceLab .derivative-practice form { display: grid; gap: 7px; }
+#scienceLab .derivative-question { unicode-bidi: plaintext; }
+#scienceLab .derivative-feedback[data-state=correct] { color: light-dark(#146445, #a4f0ce); }
+#scienceLab .derivative-feedback[data-state=error] { color: light-dark(#9e3232, #ffc4bb); }
+
+#book .book-derivative-figures { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
+#book .book-derivative-target {
+  position: absolute;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  border: 1px dashed #087568;
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+  padding: 0 2px 1px;
+  color: #063e38;
+  text-shadow: 0 0 4px #fff, 0 0 4px #fff;
+  font: 700 clamp(10px, 1.25vw, 16px) system-ui, sans-serif;
+  line-height: 1.15;
+  box-sizing: border-box;
+}
+#book .book-derivative-target:focus-visible,
+#book .book-derivative-target:hover { outline: 2px solid #087568; background: #59bbaa28; }
+#book .book-derivative-target span {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+  transform: translateY(100%);
+  border-radius: 0 0 5px 5px;
+  padding-inline: 3px;
+  background: #e4f6ef;
+  text-shadow: none;
+  pointer-events: none;
+}

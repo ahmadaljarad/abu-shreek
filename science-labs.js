@@ -480,7 +480,11 @@
         springPageUpdate = spring.setPage;
       } else {
         const subject = physics ? 'الفيزياء' : book.includes('math') ? 'الرياضيات' : 'الكيمياء';
-        cleanup = window.ABU_PHYSICS_LABS.mount(panel, lesson, selection.end, subject);
+        if (book === 'bac-sci-math-1.pdf' && lesson.page === 67 && window.ABU_DERIVATIVE_LAB) {
+          cleanup = window.ABU_DERIVATIVE_LAB.mount(panel, lesson.page, selection.end);
+        } else {
+          cleanup = window.ABU_PHYSICS_LABS.mount(panel, lesson, selection.end, subject);
+        }
         window.ABU_MATH_STUDY?.mount(panel, book, lesson.page);
       }
       return;

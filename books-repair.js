@@ -56,7 +56,7 @@ async function load(f){
  activeBookFile=f;
  window.ABU_RENDER_SCIENCE_LAB?.();
  document.getElementById('abuPdfFallback')?.remove();const o=options();o.querySelectorAll('button[data-book]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.book===f)));
- state.pdf=null;state.page=1;state.pageText='';const canvas=document.getElementById('pdfCanvas');if(canvas){canvas.width=0;canvas.height=0}
+ state.pdf=null;state.page=1;state.pageText='';const canvas=document.getElementById('pdfCanvas');window.ABU_DERIVATIVE_LAB?.clear(canvas);if(canvas){canvas.width=0;canvas.height=0}
  const label=document.getElementById('pageLabel');if(label)label.textContent='صفحة 1';
  hint('جارٍ فتح الكتاب...');
  const folder=f.replace(/\.pdf$/i,'');
@@ -150,7 +150,16 @@ function ensurePageJump(){
 const originalRender=window.renderPage;
 window.renderPage=async function(){
  document.getElementById('abuSelectionOverlay')?.remove();selecting=false;
- if(!state.imageBook)return originalRender(activeBookFile);
+ const canvas=document.getElementById('pdfCanvas');
+ window.ABU_DERIVATIVE_LAB?.clear(canvas);
+ if(!state.imageBook){
+  const pdf=state.pdf, page=state.page, file=activeBookFile;
+  await originalRender(file);
+  if(pdf&&state.pdf===pdf&&state.page===page&&activeBookFile===file){
+   window.ABU_DERIVATIVE_LAB?.attach(canvas,file,page);
+  }
+  return;
+ }
  window.ABU_RENDER_SCIENCE_LAB?.(state.level,state.imageFile,state.page,async page=>{
   if(page<1||page>state.imagePages)return;
   state.page=page;
@@ -158,7 +167,6 @@ window.renderPage=async function(){
  });
  ensurePageJump();const jump=document.querySelector('#abuPageJump input');if(jump){jump.max=String(state.imagePages);jump.value=String(state.page)}
  const current=state.page, file=state.imageFile;
- const canvas=document.getElementById('pdfCanvas');
  const img=new Image();
  document.getElementById('pageLabel').textContent='صفحة '+current+' من '+state.imagePages;
  hint('جارٍ تحميل الصفحة...');
@@ -166,6 +174,7 @@ window.renderPage=async function(){
   if(state.page!==current||state.imageFile!==file)return;
   canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
   canvas.getContext('2d').drawImage(img,0,0);
+  window.ABU_DERIVATIVE_LAB?.attach(canvas,file,current);
   hint('الصفحة معروضة بصورة واضحة.');
  };
  img.onerror=function(){hint('تعذّر تحميل صورة الصفحة. يمكنك فتح ملف PDF الأصلي.')};

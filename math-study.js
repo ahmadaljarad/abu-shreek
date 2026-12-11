@@ -248,5 +248,5 @@
     renderQuestion();
   }
 
-  window.ABU_MATH_STUDY = { mount };
+  window.ABU_MATH_STUDY = { mount, parseNumber };
 })();
